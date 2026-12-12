@@ -15,15 +15,24 @@ function createValidEvent() {
   });
 }
 
-test('should accept a valid event', () => {
+async function getValidationError(event) {
+  try {
+    await event.validate();
+    return null;
+  } catch (error) {
+    return error;
+  }
+}
+
+test('should accept a valid event', async () => {
   const event = createValidEvent();
 
-  assert.equal(event.validateSync(), undefined);
+  assert.equal(await getValidationError(event), null);
 });
 
-test('should reject missing required fields', () => {
+test('should reject missing required fields', async () => {
   const event = new Event({});
-  const error = event.validateSync();
+  const error = await getValidationError(event);
 
   assert.ok(error.errors.eventCode);
   assert.ok(error.errors.name);
@@ -34,32 +43,40 @@ test('should reject missing required fields', () => {
   assert.ok(error.errors.seatsAvailable);
 });
 
-test('should reject an invalid category', () => {
+test('should reject an invalid category', async () => {
   const event = createValidEvent();
   event.category = 'party';
 
-  assert.ok(event.validateSync().errors.category);
+  const error = await getValidationError(event);
+
+  assert.ok(error.errors.category);
 });
 
-test('should reject negative ticket prices', () => {
+test('should reject negative ticket prices', async () => {
   const event = createValidEvent();
   event.ticketPrice = -100;
 
-  assert.ok(event.validateSync().errors.ticketPrice);
+  const error = await getValidationError(event);
+
+  assert.ok(error.errors.ticketPrice);
 });
 
-test('should reject negative available seats', () => {
+test('should reject negative available seats', async () => {
   const event = createValidEvent();
   event.seatsAvailable = -5;
 
-  assert.ok(event.validateSync().errors.seatsAvailable);
+  const error = await getValidationError(event);
+
+  assert.ok(error.errors.seatsAvailable);
 });
 
-test('should reject decimal available seats', () => {
+test('should reject decimal available seats', async () => {
   const event = createValidEvent();
   event.seatsAvailable = 2.5;
 
-  assert.ok(event.validateSync().errors.seatsAvailable);
+  const error = await getValidationError(event);
+
+  assert.ok(error.errors.seatsAvailable);
 });
 
 test('should declare event code as unique', () => {
