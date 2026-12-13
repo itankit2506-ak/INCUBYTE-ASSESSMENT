@@ -10,7 +10,6 @@ const {
 
 const router = express.Router();
 
-router.use(authenticateToken);
 
 // Escape special regex characters in search input
 function escapeRegex(value) {
@@ -131,7 +130,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/events - Admin only
-router.post('/', authorizeAdmin, async (req, res) => {
+router.post('/', authenticateToken, authorizeAdmin, async (req, res) => {
   try {
     const event = await Event.create(req.body);
 
@@ -163,7 +162,7 @@ router.post('/', authorizeAdmin, async (req, res) => {
 });
 
 // PUT /api/events/:id - Admin only
-router.put('/:id', authorizeAdmin, async (req, res) => {
+router.put('/:id', authenticateToken, authorizeAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -253,7 +252,7 @@ router.put('/:id', authorizeAdmin, async (req, res) => {
 });
 
 // DELETE /api/events/:id - Admin only
-router.delete('/:id', authorizeAdmin, async (req, res) => {
+router.delete('/:id', authenticateToken, authorizeAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -282,7 +281,7 @@ router.delete('/:id', authorizeAdmin, async (req, res) => {
   }
 });
 // POST /api/events/:id/book
-router.post('/:id/book', async (req, res) => {
+router.post('/:id/book', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
     const { tickets } = req.body || {};
@@ -373,7 +372,7 @@ router.post('/:id/book', async (req, res) => {
   }
 });
 // POST /api/events/:id/add-seats - Admin only
-router.post('/:id/add-seats', authorizeAdmin, async (req, res) => {
+router.post('/:id/add-seats', authenticateToken, authorizeAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { seats } = req.body || {};
