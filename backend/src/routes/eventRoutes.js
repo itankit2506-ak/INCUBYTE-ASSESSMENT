@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
+const Booking = require('../models/Booking');
 
 const {
   authenticateToken,
@@ -280,5 +281,95 @@ router.delete('/:id', authorizeAdmin, async (req, res) => {
     });
   }
 });
+// POST /api/events/:id/book
+router.post('/:id/book', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { tickets } = req.body || {};
 
+    // Validate event ID
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        message: 'Invalid event ID.',
+      });
+    }
+
+    // Validate ticket quantity
+    if (!Number.isInteger(tickets) || tickets < 1) {
+      return res.status(400).json({
+        message: 'Ticket quantity must be a positive whole number.',
+      });
+    }
+
+    // Atomically reserve available seats.
+    // This prevents concurrent requests from overselling tickets.
+    const event = await Event.findOneAndUpdate(
+      {
+        _id: id,
+        dateTime: { $gt: new Date() },
+        seatsAvailable: { $gte: tickets },
+      },
+      {
+        $inc: { seatsAvailable: -tickets },
+      },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
+    );
+
+    // Find out why reservation failed
+    if (!event) {
+      const existingEvent = await Event.findById(id);
+
+      if (!existingEvent) {
+        return res.status(404).json({
+          message: 'Event not found.',
+        });
+      }
+
+      if (existingEvent.dateTime <= new Date()) {
+        return res.status(400).json({
+          message: 'Cannot book tickets for past events.',
+        });
+      }
+
+      return res.status(409).json({
+        message: 'Not enough seats available.',
+      });
+    }
+
+    // Create booking after successful seat reservation
+    try {
+      const booking = await Booking.create({
+        user: req.user.id,
+        event: event._id,
+        tickets,
+        totalPrice: event.ticketPrice * tickets,
+        status: 'confirmed',
+      });
+
+      return res.status(201).json({
+        message: 'Tickets booked successfully.',
+        booking,
+      });
+
+    } catch (bookingError) {
+      // Restore seats if booking creation fails
+      await Event.updateOne(
+        { _id: event._id },
+        { $inc: { seatsAvailable: tickets } }
+      );
+
+      throw bookingError;
+    }
+
+  } catch (error) {
+    console.error('Booking error:', error.message);
+
+    return res.status(500).json({
+      message: 'Unable to complete booking.',
+    });
+  }
+});
 module.exports = router;
