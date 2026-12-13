@@ -1,9 +1,16 @@
 const express = require('express');
+const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
+app.use(cors({
+  origin: [
+    'https://stagepass-frontend-oy1w.onrender.com',
+    'http://localhost:5173'
+  ]
+}));
 
 app.use(express.json());
 
