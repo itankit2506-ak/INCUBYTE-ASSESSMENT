@@ -234,4 +234,27 @@ GitHub: [@itankit2506-ak](https://github.com/itankit2506-ak)
 
 ⭐ If you find this project useful, consider giving the repository a star.
 
+
+## AI Assistance & Development Process
+
+AI tools were used during the development of StagePass as supporting tools for learning, problem-solving, and improving development efficiency.
+
+### How AI Was Used
+
+- **Understanding Concepts:** Used ChatGPT to understand unfamiliar technical concepts and explore implementation approaches.
+- **Code Assistance:** Took guidance on React components, Express.js APIs, authentication, and backend functionality.
+- **Debugging:** Used AI assistance to investigate errors, understand their causes, and explore possible solutions.
+- **Integration:** Took guidance while connecting the frontend, backend, and MongoDB database.
+- **Deployment:** Used AI assistance to troubleshoot deployment, environment variables, database connectivity, and CORS configuration.
+
+### Developer's Responsibility
+
+AI-generated suggestions were treated as guidance rather than blindly accepted solutions. I reviewed and integrated changes into the project and manually verified important workflows, including user authentication, event browsing, ticket booking, booking history, cancellation, and seat restoration.
+
+Using AI also helped me identify areas where my understanding could improve. I am continuing to strengthen my knowledge of the codebase, automated testing, and software design so that I can confidently explain and maintain the application.
+
+### Areas for Improvement
+
+My next focus is to apply Test-Driven Development more consistently using the Red-Green-Refactor cycle, make smaller incremental commits, improve automated test coverage, and make the code more maintainable.
+
 **StagePass – Discover. Book. Experience.**
