@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
@@ -84,5 +85,90 @@ router.post('/register', async (req, res) => {
     });
   }
 });
+// POST /api/auth/login
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
 
+    // Validate required fields
+    if (
+      typeof email !== 'string' ||
+      !email.trim() ||
+      typeof password !== 'string' ||
+      !password
+    ) {
+      return res.status(400).json({
+        message: 'Email and password are required.',
+      });
+    }
+
+    // Validate email
+    const normalizedEmail = email.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({
+        message: 'Please provide a valid email address.',
+      });
+    }
+
+    // Find user and retrieve password hash
+    const user = await User.findOne({
+      email: normalizedEmail,
+    }).select('+password');
+
+    // Verify credentials
+    if (!user) {
+      return res.status(401).json({
+        message: 'Invalid email or password.',
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        message: 'Invalid email or password.',
+      });
+    }
+
+    // Check JWT configuration
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is missing from environment variables.');
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        subject: user._id.toString(),
+        expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+      }
+    );
+
+    return res.status(200).json({
+      message: 'Login successful.',
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+
+  } catch (error) {
+    console.error('Login error:', error.message);
+
+    return res.status(500).json({
+      message: 'Unable to login.',
+    });
+  }
+});
 module.exports = router;
